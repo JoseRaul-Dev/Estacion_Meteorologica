@@ -20,3 +20,15 @@ DESCRIPCION_TIEMPO = {
     80: "Chubascos",
     95: "Tormenta",
 }
+
+
+def normalizar_ciudades(texto):
+    nombres = []
+    ciudades = texto.split(",")
+    
+    for ciudad in ciudades:
+        nombre = ciudad.strip().lower()
+        if nombre != "" and nombre not in nombres:
+            nombres.append(nombre)
+            
+    return nombres
