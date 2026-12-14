@@ -1,7 +1,6 @@
 # Constantes del programa
 import requests
 
-
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
 URL_PREVISION = "https://api.open-meteo.com/v1/forecast"
 
@@ -28,24 +27,69 @@ DESCRIPCION_TIEMPO = {
 def normalizar_ciudades(texto):
     nombres = []
     ciudades = texto.split(",")
-    
+
     for ciudad in ciudades:
         nombre = ciudad.strip().lower()
         if nombre != "" and nombre not in nombres:
             nombres.append(nombre)
-            
+
     return nombres
+
 
 def buscar_ciudad(nombre):
     diccionario_parametros = {"name": nombre, "count": 1, "language": "es"}
-    
+
     try:
-        respuesta = requests.get(URL_GEOCODING, params=diccionario_parametros,timeout=10)
+        respuesta = requests.get(
+            URL_GEOCODING, params=diccionario_parametros, timeout=10
+        )
         if respuesta.status_code == 200:
             datos = respuesta.json()
             resultados = datos.get("results")
             if resultados:
                 return resultados[0]
+    except requests.RequestException:
+        return None
+    return None
+
+
+def unir_ciudades_sin_repetir(ciudades_iniciales, nuevas):
+    ciudades = []
+    ciudades_minusculas = []
+
+    for nombre in ciudades_iniciales:
+        if nombre.lower() not in ciudades_minusculas and len(ciudades) < MAX_CIUDADES:
+            ciudades.append(nombre)
+            ciudades_minusculas.append(nombre.lower())
+
+    for nombre in nuevas:
+        if len(ciudades) >= MAX_CIUDADES:
+            break
+        if nombre.lower() not in ciudades_minusculas:
+            ciudades.append(nombre)
+            ciudades_minusculas.append(nombre.lower())
+
+    return ciudades
+
+
+def descargar_prevision(latitud, longitud):
+
+    diccionario_parametros = {
+        "latitude": latitud,
+        "longitude": longitud,
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
+        "timezone": "auto",
+        "forecast_days": DIAS_PREVISION,
+    }
+
+    try:
+        respuesta = requests.get(
+            URL_PREVISION, params=diccionario_parametros, timeout=10
+        )
+        if respuesta.status_code == 200:
+            datos = respuesta.json()
+            if "daily" in datos:
+                return datos
     except requests.RequestException:
         return None
     return None
