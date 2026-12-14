@@ -93,3 +93,35 @@ def descargar_prevision(latitud, longitud):
     except requests.RequestException:
         return None
     return None
+
+
+def formatear_fecha(fecha):
+
+    partes = fecha.split("-")
+    return partes[2] + "/" + partes[1] + "/" + partes[0]
+
+
+def construir_ficha(ciudad, prevision):
+    latitud = ciudad.get("latitude")
+    longitud = ciudad.get("longitude")
+    daily = prevision["daily"]
+    dias = []
+
+    for indice in range(len(daily["time"])):
+        codigo_tiempo = daily["weather_code"][indice]
+        dia = {
+            "fecha": formatear_fecha(daily["time"][indice]),
+            "tmax": daily["temperature_2m_max"][indice],
+            "tmin": daily["temperature_2m_min"][indice],
+            "lluvia": daily["precipitation_sum"][indice],
+            "tiempo": DESCRIPCION_TIEMPO.get(codigo_tiempo, "Sin descripción"),
+        }
+        dias.append(dia)
+    ficha = {
+        "nombre": ciudad.get("name", "Desconocido"),
+        "pais": ciudad.get("country", "Desconocido"),
+        "region": ciudad.get("admin1", ""),
+        "coordenadas": (round(latitud, 2), round(longitud, 2)),
+        "dias": dias,
+    }
+    return ficha
