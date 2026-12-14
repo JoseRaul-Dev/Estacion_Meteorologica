@@ -1,4 +1,7 @@
 # Constantes del programa
+import requests
+
+
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
 URL_PREVISION = "https://api.open-meteo.com/v1/forecast"
 
@@ -32,3 +35,17 @@ def normalizar_ciudades(texto):
             nombres.append(nombre)
             
     return nombres
+
+def buscar_ciudad(nombre):
+    diccionario_parametros = {"name": nombre, "count": 1, "language": "es"}
+    
+    try:
+        respuesta = requests.get(URL_GEOCODING, params=diccionario_parametros,timeout=10)
+        if respuesta.status_code == 200:
+            datos = respuesta.json()
+            resultados = datos.get("results")
+            if resultados:
+                return resultados[0]
+    except requests.RequestException:
+        return None
+    return None
