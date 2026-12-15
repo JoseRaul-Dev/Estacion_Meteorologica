@@ -1,4 +1,5 @@
 # Constantes del programa
+from matplotlib import pyplot as plt
 import requests
 
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
@@ -224,3 +225,71 @@ def color_temperatura(temperatura):
         return "green"
     else:
         return "deepskyblue"
+
+
+def grafico_comparativo(ciudades):
+
+    nombres = []
+    medias = []
+    colores = []
+
+    for ficha in ciudades:
+        media = temperatura_media(ficha)
+        nombres.append(ficha["nombre"])
+        medias.append(media)
+        colores.append(color_temperatura(media))
+
+    plt.figure(figsize=(10, 6))
+    plt.bar(nombres, medias, color=colores)
+    plt.title("Temperatura media de la semana por ciudad")
+    plt.xlabel("Ciudad")
+    plt.ylabel("Temperatura media (°C)")
+    plt.xticks(rotation=20, ha="right")
+    plt.tight_layout()
+    plt.savefig("comparativa.png")
+
+
+def grafico_detalle(ficha):
+    fechas = []
+    temp_max = []
+    temp_min = []
+    lluvia = []
+
+    for dia in ficha["dias"]:
+        fechas.append(dia["fecha"][:5])
+        temp_max.append(dia["tmax"])
+        temp_min.append(dia["tmin"])
+        lluvia.append(dia["lluvia"])
+
+    latitud, longitud = ficha["coordenadas"]
+    if ficha["region"] != "":
+        ubicacion = f"{ficha['region']}, {ficha['pais']}"
+    else:
+        ubicacion = ficha["pais"]
+    titulo = f"{ficha['nombre']} ({ubicacion}) | Coordenadas: {latitud}, {longitud}"
+
+    figura, grafico_temp = plt.subplots(figsize=(10, 6))
+    grafico_lluvia = grafico_temp.twinx()
+
+    linea_max = grafico_temp.plot(
+        fechas, temp_max, color="red", marker="o", label="Temperatura máxima"
+    )
+    linea_min = grafico_temp.plot(
+        fechas, temp_min, color="blue", marker="o", label="Temperatura mínima"
+    )
+    barra_de_lluvia = grafico_lluvia.bar(
+        fechas, lluvia, color="deepskyblue", alpha=0.35, label="Lluvia"
+    )
+
+    grafico_temp.set_title(titulo)
+    grafico_temp.set_xlabel("Fecha")
+    grafico_temp.set_ylabel("Temperatura (°C)")
+    grafico_lluvia.set_ylabel("Lluvia (mm)")
+
+    elementos = linea_max + linea_min + [barra_de_lluvia]
+    etiquetas = [elemento.get_label() for elemento in elementos]
+    grafico_temp.legend(elementos, etiquetas, loc="best")
+
+    figura.tight_layout()
+    nombre_archivo_grafico = ficha["nombre"].lower().replace(" ", "_")
+    plt.savefig(f"detalle_{nombre_archivo_grafico}.png")
