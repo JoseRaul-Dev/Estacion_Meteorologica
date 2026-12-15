@@ -125,3 +125,59 @@ def construir_ficha(ciudad, prevision):
         "dias": dias,
     }
     return ficha
+
+
+def temperatura_media(ficha):
+    acumulado = 0
+    cantidad = 0
+
+    for dia in ficha["dias"]:
+        media_dia = (dia["tmax"] + dia["tmin"]) / 2
+        acumulado += media_dia
+        cantidad += 1
+
+    if cantidad == 0:
+        return 0
+
+    return round(acumulado / cantidad, 1)
+
+
+def extremos_semana(ficha):
+
+    minima = None
+    maxima = None
+
+    for dia in ficha["dias"]:
+        if minima is None or dia["tmin"] < minima:
+            minima = dia["tmin"]
+        if maxima is None or dia["tmax"] > maxima:
+            maxima = dia["tmax"]
+
+    if minima is None:
+        return (0, 0)
+
+    return (round(minima, 1), round(maxima, 1))
+
+
+def lluvia_total(ficha):
+    total = 0
+
+    for dia in ficha["dias"]:
+        total += dia["lluvia"]
+
+    return round(total, 1)
+
+
+def dia_mas_lluvioso(ficha):
+    fecha = ""
+    cantidad_de_lluvia = None
+
+    for dia in ficha["dias"]:
+        if cantidad_de_lluvia is None or dia["lluvia"] > cantidad_de_lluvia:
+            cantidad_de_lluvia = dia["lluvia"]
+            fecha = dia["fecha"]
+
+    if cantidad_de_lluvia is None:
+        return ("", 0)
+
+    return (fecha, round(cantidad_de_lluvia, 1))
