@@ -73,7 +73,6 @@ def unir_ciudades_sin_repetir(ciudades_iniciales, nuevas):
 
 
 def descargar_prevision(latitud, longitud):
-
     diccionario_parametros = {
         "latitude": latitud,
         "longitude": longitud,
@@ -96,8 +95,8 @@ def descargar_prevision(latitud, longitud):
 
 
 def formatear_fecha(fecha):
-
     partes = fecha.split("-")
+    
     return partes[2] + "/" + partes[1] + "/" + partes[0]
 
 
@@ -143,7 +142,6 @@ def temperatura_media(ficha):
 
 
 def extremos_semana(ficha):
-
     minima = None
     maxima = None
 
@@ -181,3 +179,21 @@ def dia_mas_lluvioso(ficha):
         return ("", 0)
 
     return (fecha, round(cantidad_de_lluvia, 1))
+
+
+def agrupar_por_tiempo(ficha):
+    grupos_tiempo = {}
+
+    for dia in ficha["dias"]:
+        descripcion_tiempo = dia["tiempo"]
+        if descripcion_tiempo not in grupos_tiempo:
+            grupos_tiempo[descripcion_tiempo] = []
+        grupos_tiempo[descripcion_tiempo].append(dia["fecha"])
+
+    return grupos_tiempo
+
+
+def ranking(ciudades):
+    ordenadas = sorted(ciudades, key=temperatura_media, reverse=True)
+
+    return ordenadas
