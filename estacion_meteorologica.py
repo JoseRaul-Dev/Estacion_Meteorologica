@@ -96,7 +96,7 @@ def descargar_prevision(latitud, longitud):
 
 def formatear_fecha(fecha):
     partes = fecha.split("-")
-    
+
     return partes[2] + "/" + partes[1] + "/" + partes[0]
 
 
@@ -197,3 +197,30 @@ def ranking(ciudades):
     ordenadas = sorted(ciudades, key=temperatura_media, reverse=True)
 
     return ordenadas
+
+
+def buscar_dias(ficha, texto):
+    lista_de_dias = []
+    texto_dias = texto.lower().strip()
+
+    if texto_dias == "":
+        return (False, lista_de_dias)
+
+    for dia in ficha["dias"]:
+        if texto_dias in dia["tiempo"].lower():
+            lista_de_dias.append(dia)
+
+    hay_resultados = len(lista_de_dias) > 0
+
+    return (hay_resultados, lista_de_dias)
+
+
+def color_temperatura(temperatura):
+    if temperatura >= 30:
+        return "red"
+    elif temperatura >= 20:
+        return "orange"
+    elif temperatura >= 10:
+        return "green"
+    else:
+        return "deepskyblue"
