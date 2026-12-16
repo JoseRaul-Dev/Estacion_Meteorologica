@@ -1,7 +1,7 @@
-# Constantes del programa
 from matplotlib import pyplot as plt
 import requests
 
+# Constantes del programa
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
 URL_PREVISION = "https://api.open-meteo.com/v1/forecast"
 
@@ -328,9 +328,12 @@ def mostrar_resumen_ciudad(ciudades, ordenadas, no_encontradas):
     fecha_lluviosa, cantidad_lluvia = dia_mas_lluvioso(ciudad_lluviosa)
 
     print("\nResumen de las ciudades que se han obtenido:")
-    print(
-        f"\nObtenidas: {len(ciudades)} ciudades, No encontradas: {len(no_encontradas)} ({no_encontradas})"
-    )
+    if len(no_encontradas) > 0:
+        print(
+            f"Obtenidas: {len(ciudades)} ciudades, No encontradas: {len(no_encontradas)} ({no_encontradas})"
+        )
+    else:
+        print(f"Obtenidas: {len(ciudades)} ciudades")
 
     print(
         f"Más cálida: {ciudad_calurosa['nombre']} ({temperatura_media(ciudad_calurosa)} °C)"
@@ -360,7 +363,7 @@ def mostrar_informe(ciudades_encontradas, ciudades_no_encontradas):
     if len(ciudades_encontradas) == 0:
         print("\nERROR: No se encontraron ciudades")
         return []
-    
+
     ordenadas = ranking(ciudades_encontradas)
     mostrar_ranking_ciudades(ordenadas)
     mostrar_busqueda_usuario(ordenadas[0])
@@ -388,3 +391,26 @@ def obtener_ciudades(nombres):
             ciudades_no_encontradas.append(nombre)
 
     return (ciudades_encontradas, ciudades_no_encontradas)
+
+
+def main():
+
+    print("Bienvenido al programa de previsión meteorológica")
+    texto = input(
+        f"Añade ciudades separadas por comas (actualmente hay {len(CIUDADES)}, máximo {MAX_CIUDADES}): "
+    )
+    ciudades_nuevas = normalizar_ciudades(texto)
+    nombres = unir_ciudades_sin_repetir(CIUDADES, ciudades_nuevas)
+
+    print(f"\nCiudades que se van a consultar: {nombres}")
+    ciudades, no_encontradas = obtener_ciudades(nombres)
+    ordenadadas = mostrar_informe(ciudades, no_encontradas)
+
+    if len(ordenadadas) > 0:
+        grafico_comparativo(ordenadadas)
+        grafico_detalle(ordenadadas[0])
+        plt.show()
+
+
+if __name__ == "__main__":
+    main()
