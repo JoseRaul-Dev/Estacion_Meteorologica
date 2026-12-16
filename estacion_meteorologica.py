@@ -293,3 +293,98 @@ def grafico_detalle(ficha):
     figura.tight_layout()
     nombre_archivo_grafico = ficha["nombre"].lower().replace(" ", "_")
     plt.savefig(f"detalle_{nombre_archivo_grafico}.png")
+
+
+def mostrar_ranking_ciudades(ciudades):
+    print("\nRanking de ciudades por temperatura media de la semana")
+    for posicion, ficha in enumerate(ciudades, start=1):
+        minima, maxima = extremos_semana(ficha)
+        nombre = ficha["nombre"].ljust(24)
+        print(
+            f"{posicion}. {nombre} | media: {temperatura_media(ficha)} °C | min: {minima} °C | máx: {maxima} °C | lluvia: {lluvia_total(ficha)} mm"
+        )
+
+
+def mostrar_busqueda_usuario(ciudad):
+    texto = input(
+        f"\nIntroduce el tipo de tiempo que quieres buscar en {ciudad['nombre']} (despejado, lluvia, tormenta, etc.): "
+    )
+
+    hay_resultados, lista_de_dias = buscar_dias(ciudad, texto)
+    if hay_resultados:
+        print(
+            f"\nResultados para '{texto}' en {ciudad['nombre']} ({len(lista_de_dias)} día/s):"
+        )
+        for dia in lista_de_dias:
+            print(f"- {dia['fecha']}: {dia['tiempo']}")
+    else:
+        print(f"\nNo se encontraron resultados para '{texto}' en {ciudad['nombre']}.")
+
+
+def mostrar_resumen_ciudad(ciudades, ordenadas, no_encontradas):
+    ciudad_calurosa = ordenadas[0]
+    ciudad_friolera = ordenadas[-1]
+    ciudad_lluviosa = sorted(ciudades, key=lluvia_total, reverse=True)[0]
+    fecha_lluviosa, cantidad_lluvia = dia_mas_lluvioso(ciudad_lluviosa)
+
+    print("\nResumen de las ciudades que se han obtenido:")
+    print(
+        f"\nObtenidas: {len(ciudades)} ciudades, No encontradas: {len(no_encontradas)} ({no_encontradas})"
+    )
+
+    print(
+        f"Más cálida: {ciudad_calurosa['nombre']} ({temperatura_media(ciudad_calurosa)} °C)"
+        f" | Más fría: {ciudad_friolera['nombre']} ({temperatura_media(ciudad_friolera)} °C)"
+    )
+    print(
+        f"Más lluviosa: {ciudad_lluviosa['nombre']} ({lluvia_total(ciudad_lluviosa)} mm)"
+        f" | Día más lluvioso: {fecha_lluviosa} ({cantidad_lluvia} mm)"
+    )
+
+    print(f"\nAgrupación por tiempo en {ciudad_calurosa['nombre']}")
+    grupos = agrupar_por_tiempo(ciudad_calurosa)
+    for descripcion in grupos:
+        fechas_texto = ""
+        for fecha in grupos[descripcion]:
+            if fechas_texto == "":
+                fechas_texto = fecha
+            else:
+                fechas_texto += ", " + fecha
+        print(f"{descripcion}: {fechas_texto}")
+
+
+def mostrar_informe(ciudades_encontradas, ciudades_no_encontradas):
+    for nombre in ciudades_no_encontradas:
+        print(f"\nAVISO: No se ha podido obtener la previsión de {nombre}")
+
+    if len(ciudades_encontradas) == 0:
+        print("\nERROR: No se encontraron ciudades")
+        return []
+    
+    ordenadas = ranking(ciudades_encontradas)
+    mostrar_ranking_ciudades(ordenadas)
+    mostrar_busqueda_usuario(ordenadas[0])
+    mostrar_resumen_ciudad(ciudades_encontradas, ordenadas, ciudades_no_encontradas)
+
+    return ordenadas
+
+
+def obtener_ciudades(nombres):
+    ciudades_encontradas = []
+    ciudades_no_encontradas = []
+
+    for nombre in nombres:
+        ciudad = buscar_ciudad(nombre)
+        if ciudad is not None:
+            latitud = ciudad.get("latitude")
+            longitud = ciudad.get("longitude")
+            prevision = descargar_prevision(latitud, longitud)
+            if prevision is not None:
+                ficha = construir_ficha(ciudad, prevision)
+                ciudades_encontradas.append(ficha)
+            else:
+                ciudades_no_encontradas.append(nombre)
+        else:
+            ciudades_no_encontradas.append(nombre)
+
+    return (ciudades_encontradas, ciudades_no_encontradas)
